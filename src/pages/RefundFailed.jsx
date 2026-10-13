@@ -179,7 +179,7 @@ const ConfirmRefundModal = ({ open, orders, onCancel, onConfirm, isSubmitting, e
 };
 
 const RefundFailed = () => {
-  const { refundFailedOrders, loading, error, orderDays, setOrderDays } = useRefundFailed(7);
+  const { refundFailedOrders, loading, error, orderDays, setOrderDays } = useRefundFailed(3);
 
   // 👇 Local overlay of orders that were refunded during this session.
   //    They're filtered out from the display, but the hook's underlying data stays intact.
@@ -341,6 +341,15 @@ const RefundFailed = () => {
     setPendingOrders([]);
     setPendingMode(null);
     setModalError(null);
+  };
+
+  const formatDate = (dateStr) => {
+    if (!dateStr) return '—';
+    return new Date(dateStr).toLocaleDateString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
   };
 
   // ----- Actual submit (runs on modal Confirm) -----
@@ -576,9 +585,14 @@ const RefundFailed = () => {
 
                 const customer = order.customer || {};
                 const fullName =
-                  [customer.firstName, customer.lastName].filter(Boolean).join(' ') || 'Guest';
+                  [customer.firstName, customer.lastName].filter(Boolean).join(' ') || 'NA';
                 const phone = customer.phone || order.shippingAddress?.phone || null;
                 const email = customer.email || null;
+
+                const failedRefundTxn = refundTxns.find((t) => t.status?.toUpperCase() === 'ERROR');
+                const failedDate = failedRefundTxn
+                  ? failedRefundTxn.processedAt || failedRefundTxn.createdAt
+                  : null;
 
                 return (
                   <tr
@@ -665,12 +679,24 @@ const RefundFailed = () => {
                       )}
                     </td>
 
-                    <td className="px-4 py-3 text-sm text-gray-600 whitespace-nowrap">
+                    {/* <td className="px-4 py-3 text-sm text-gray-600 whitespace-nowrap">
                       {new Date(order.createdAt).toLocaleDateString('en-IN', {
                         day: '2-digit',
                         month: 'short',
                         year: 'numeric',
                       })}
+                    </td> */}
+                    <td className="px-4 py-3 text-sm text-gray-600 whitespace-nowrap">
+                      <div className="flex flex-col gap-1">
+                        <div>
+                          <span className="text-xs text-gray-400">Order: </span>
+                          {formatDate(order.createdAt)}
+                        </div>
+                        <div>
+                          <span className="text-xs text-gray-400">Failed: </span>
+                          {formatDate(failedDate)}
+                        </div>
+                      </div>
                     </td>
 
                     <td className="px-4 py-3 text-right">
