@@ -59,6 +59,7 @@ const PendingOrdersPage = () => {
   const columns = [
     { key: 'order_id', label: 'Order ID' },
     { key: 'styleNumber', label: 'Style No.' },
+    { key: 'product_name', label: 'Product.' },
     { key: 'size', label: 'Size' },
     { key: 'quantity', label: 'Qty' },
     { key: 'price', label: 'Price', render: (r) => `₹${r.price ?? 0}` },

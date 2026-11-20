@@ -34,6 +34,7 @@ const REQUIRED_COLUMNS = [
   'Shipping Method',
   'Total', // Order value, used for the >5000 rule
   'Source', // shopify_draft_order etc.
+  'Lineitem name',
 ];
 
 const formatDate = (dateString) => {
@@ -78,6 +79,7 @@ const buildOrderPayload = (order) => {
     order_status: order['Tags'] || 'NA',
     contact_number: order['Billing Phone']?.toString() || 'NA',
     source: order['Source'] || 'manual',
+    product_name: order['Lineitem name'] || '',
   };
 };
 
@@ -494,6 +496,7 @@ const UploadOrdersPage = () => {
     const summaryMessages = [];
     for (const job of jobs) {
       const validRows = job.rows.filter(isValidPayload);
+
       try {
         const res = await createOrdersBulk(job.resource, validRows);
         summaryMessages.push(`${validRows.length} ${job.label}`);

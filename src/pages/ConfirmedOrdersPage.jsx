@@ -25,6 +25,7 @@ import { toast } from 'react-toastify';
 const columns = [
   { key: 'order_id', label: 'Order ID' },
   { key: 'styleNumber', label: 'Style No.' },
+
   { key: 'size', label: 'Size' },
   { key: 'quantity', label: 'Qty' },
   { key: 'price', label: 'Price', render: (r) => `₹${r.price ?? 0}` },
@@ -655,6 +656,7 @@ const ConfirmedOrdersPage = () => {
             onEndChange={list.setEndDate}
             onClear={list.clearDateFilters}
           />
+          {console.log('confirm orders', list.records)}
         </div>
       </div>
 

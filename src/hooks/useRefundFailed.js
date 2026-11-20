@@ -49,7 +49,7 @@ const useRefundFailed = (initialDays = 30) => {
 
       const status = err?.response?.status;
 
-      // 👇 404 = "no orders", not a fatal error
+      //  404 = "no orders", not a fatal error
       if (status === 404) {
         setRefundFailedOrders(EMPTY);
         setError(null);
@@ -76,6 +76,7 @@ const useRefundFailed = (initialDays = 30) => {
     refundFailedOrders,
     loading,
     error,
+    setLoading,
     orderDays,
     setOrderDays,
     refetch: load, // 👈 exposed so the component can refetch after mutations
