@@ -9,6 +9,8 @@ const OrderTable = ({
   selectedRows = [],
   onRowSelect = () => {},
   onSelectAll = () => {},
+  setShowModal,
+  setShowModalOrderId,
 }) => {
   const headerCheckboxRef = useRef(null);
 
@@ -78,6 +80,10 @@ const OrderTable = ({
 
                 return (
                   <tr
+                    onClick={() => {
+                      setShowModal(true);
+                      setShowModalOrderId(row.order_id);
+                    }}
                     key={rowId}
                     className={`
                       group transition-colors duration-150

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { FiClock, FiRefreshCw, FiCheck, FiX, FiEdit2 } from 'react-icons/fi';
 import useOrderList from '../hooks/useOrderList';
@@ -11,6 +11,7 @@ import StatusBadge from '../components/common/StatusBadge';
 import LoadingState from '../components/common/LoadingState';
 import ErrorState from '../components/common/ErrorState';
 import EditPage from '../components/EditPage';
+import OrderModal from '../components/orders/OrderModal';
 
 const daysSince = (date) => {
   if (!date) return 0;
@@ -22,6 +23,14 @@ const PendingOrdersPage = () => {
   const list = useOrderList('pending');
   const [busyId, setBusyId] = useState(null);
   const [editingId, setEditingId] = useState(null);
+  const [showModal, setShowModal] = useState(false);
+
+  const [showModalOrderId, setShowModalOrderId] = useState(null);
+
+  const showModalsOrder =
+    showModal && showModalOrderId
+      ? list.records.filter((r) => r.order_id === showModalOrderId)
+      : [];
 
   // Acts on the specific line item clicked (its Mongo _id), not every
   // document sharing the same order_id -- a multi-item order must let each
@@ -60,7 +69,7 @@ const PendingOrdersPage = () => {
     { key: 'order_id', label: 'Order ID' },
     { key: 'styleNumber', label: 'Style No.' },
     { key: 'product_name', label: 'Product.' },
-    { key: 'size', label: 'Size' },
+    // { key: 'size', label: 'Size' },
     { key: 'quantity', label: 'Qty' },
     { key: 'price', label: 'Price', render: (r) => `₹${r.price ?? 0}` },
     {
@@ -76,18 +85,14 @@ const PendingOrdersPage = () => {
         </div>
       ),
     },
-    // { key: 'shipping_method', label: 'Shipping' },
+
     { key: 'contact_number', label: 'Contact' },
     {
       key: 'order_date',
       label: 'Order Date',
       render: (r) => new Date(r.order_date).toLocaleDateString(),
     },
-    // {
-    //   key: 'createdAt',
-    //   label: 'Created At',
-    //   render: (r) => (r.createdAt ? new Date(r.createdAt).toLocaleDateString() : 'N/A'),
-    // },
+
     {
       key: 'age',
       label: 'Age',
@@ -107,6 +112,17 @@ const PendingOrdersPage = () => {
 
   const overFourDaysCount = list.records.filter((r) => daysSince(r.order_date) > 4).length;
   const totalOrders = list.records.length;
+  if (showModal && showModalOrderId && showModalsOrder.length > 0) {
+    return (
+      <OrderModal
+        setShowModal={setShowModal}
+        orders={showModalsOrder}
+        handleCancel={handleCancel}
+        handleConfirm={handleConfirm}
+        busyId={busyId}
+      />
+    );
+  }
 
   return (
     <div>
@@ -158,6 +174,8 @@ const PendingOrdersPage = () => {
           <OrderTable
             columns={columns}
             rows={list.records}
+            setShowModal={setShowModal}
+            setShowModalOrderId={setShowModalOrderId}
             emptyMessage="No pending orders found."
             renderRowActions={(order) =>
               editingId === order._id ? (
