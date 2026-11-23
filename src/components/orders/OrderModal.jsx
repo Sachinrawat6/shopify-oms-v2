@@ -56,6 +56,19 @@ const OrderModal = ({ setShowModal, orders = [], handleCancel, handleConfirm, bu
                   </span>
                   <span className="text-sm font-semibold text-gray-800">{order.order_id}</span>
                 </div>
+
+                <div className="flex justify-between items-center pb-2 border-b border-gray-200">
+                  <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+                    Customer Name
+                  </p>
+                  <div className="flex flex-col items-end">
+                    <p className="text-sm font-semibold text-gray-800">
+                      {order.customer_name || ''}
+                    </p>
+                    <p className="text-xs text-gray-500">{order.customer_email}</p>
+                  </div>
+                </div>
+
                 <div className="overflow-hidden flex  justify-center items-center">
                   <ProductImage styleNumber={order.styleNumber} />
                 </div>
@@ -87,6 +100,14 @@ const OrderModal = ({ setShowModal, orders = [], handleCancel, handleConfirm, bu
                   <span className="text-gray-500 shrink-0">Order Date</span>
                   <span className="text-gray-800 font-medium text-right">
                     {formatDateTime(order.order_date)}
+                  </span>
+                </div>
+
+                <div className="flex justify-between gap-3 text-sm">
+                  <span className="text-gray-500 shrink-0">Pending Reason</span>
+                  {console.log(order)}
+                  <span className="text-gray-800 font-medium text-right">
+                    {order.pending_reason.join(' | ')}
                   </span>
                 </div>
 
