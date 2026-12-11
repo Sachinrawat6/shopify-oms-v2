@@ -88,10 +88,8 @@ const ConfirmedOrdersPage = () => {
     // Express: (Prepaid AND amount > 5000) OR Express shipping
     const express = list.records.filter((order) => {
       const isPrepaid = order.payment_type?.toLowerCase() === 'prepaid';
-      const totalAmount = order.price * order.quantity;
-      const isExpressShipping = order.shipping_method?.toLowerCase().includes('express');
-
-      return (isPrepaid && totalAmount > 5000) || isExpressShipping;
+      const isHoldOrder = order.source?.toLowerCase().includes('shopify_draft_order');
+      return isPrepaid && !isHoldOrder;
     });
 
     // Hold orders: source contains shopify_draft_order
@@ -106,19 +104,12 @@ const ConfirmedOrdersPage = () => {
     //  - If prepaid -> amount <= 5000 (not >= 5000)
     //  - If COD -> any amount allowed
     const standard = list.records.filter((order) => {
-      const totalAmount = order.price * order.quantity;
       const isExpressShipping = order.shipping_method?.toLowerCase().includes('express');
       const isHoldOrder = order.source?.toLowerCase().includes('shopify_draft_order');
       const isPrepaid = order.payment_type?.toLowerCase() === 'prepaid';
 
-      // If it's a hold order or express, it's never standard
       if (isHoldOrder || isExpressShipping) return false;
-
-      // Prepaid -> must be <= 5000
-      if (isPrepaid && totalAmount > 5000) return false;
-
-      // COD -> any amount is fine
-      return true;
+      return !isPrepaid;
     });
 
     return { express, standard, holdOrders };
