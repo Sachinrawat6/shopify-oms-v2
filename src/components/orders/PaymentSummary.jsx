@@ -3,7 +3,7 @@ import { formatINR } from '../../utils/formatCurrency';
 export const PaymentSummary = ({ order }) => {
   const subtotal = Number(order.sub_total);
   const due = Number(order.outstanding_balance);
-  const payment_type = order.payment_type;
+
   console.log(order);
 
   if (!Number.isFinite(subtotal) || !Number.isFinite(due)) return null;
