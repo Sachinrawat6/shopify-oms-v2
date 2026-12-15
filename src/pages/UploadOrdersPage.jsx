@@ -35,6 +35,8 @@ const REQUIRED_COLUMNS = [
   'Total', // Order value, used for the >5000 rule
   'Source', // shopify_draft_order etc.
   'Lineitem name',
+  'Subtotal',
+  'Outstanding Balance',
 ];
 
 const formatDate = (dateString) => {
@@ -57,10 +59,14 @@ const buildOrderPayload = (order) => {
   const paymentMethod = (order['Payment Method'] || '').toLowerCase();
   const isPrepaid =
     financialStatus === 'paid' ||
-    financialStatus === 'partially_paid' ||
+    // financialStatus === 'partially_paid' ||
     paymentMethod.includes('gateway') ||
     paymentMethod.includes('razorpay') ||
     paymentMethod.includes('upi');
+
+  const subtotal = Number(order['Subtotal']);
+  const outstanding = Number(order['Outstanding Balance']);
+  const paid = Math.round((subtotal - outstanding) * 100) / 100;
 
   return {
     order_id: order['Name'],
@@ -80,6 +86,9 @@ const buildOrderPayload = (order) => {
     contact_number: order['Billing Phone']?.toString() || 'NA',
     source: order['Source'] || 'manual',
     product_name: order['Lineitem name'] || '',
+    is_partial_paid: Number.isFinite(paid) && paid === 49,
+    sub_total: subtotal,
+    outstanding_balance: outstanding,
   };
 };
 
@@ -132,6 +141,7 @@ const classifyOrder = (row, blacklistedCustomerIds, paymentPendingIds) => {
   const isPaymentPending = !!(paymentPendingIds && paymentPendingIds.has(orderId));
 
   const isPaid = financialStatus === 'paid';
+  const isPartialPaid = financialStatus === 'partially_paid';
   const isHighValue = total > HIGH_VALUE_COD_THRESHOLD;
 
   const flags = {
@@ -190,6 +200,7 @@ const classifyOrder = (row, blacklistedCustomerIds, paymentPendingIds) => {
   if (isHighRto) forcedReasons.push(PENDING_REASONS.HIGH_RTO);
   if (isMediumRto) forcedReasons.push(PENDING_REASONS.MEDIUM_RTO);
   if (isBadAddress) forcedReasons.push(PENDING_REASONS.BAD_ADDRESS);
+  if (isPartialPaid) forcedReasons.push(PENDING_REASONS.PARTIAL_PAID);
 
   if (forcedReasons.length > 0) {
     return { category: 'pending', reasons: [...forcedReasons, ...draftNote], flags };
@@ -330,6 +341,8 @@ const UploadOrdersPage = () => {
             Source: baseRow?.['Source'] || 'NA',
             Id: baseRow?.['Id'] || '',
             Email: baseRow?.['Email'] || '',
+            Subtotal: baseRow?.['Subtotal'] || 0,
+            'Outstanding Balance': baseRow?.['Outstanding Balance'] || 0,
           };
 
           // Step 3: Fill missing values in each row

@@ -69,7 +69,16 @@ const PendingOrdersPage = () => {
     { key: 'order_id', label: 'Order ID' },
     { key: 'styleNumber', label: 'Style No.' },
     { key: 'product_name', label: 'Product.' },
-    // { key: 'size', label: 'Size' },
+    {
+      key: 'is_partial_paid',
+      label: 'Partial Paid',
+      render: (r) =>
+        r.is_partial_paid ? (
+          <span className="py-1 px-2 rounded-md text-xs bg-yellow-100 text-yellow-800">Yes</span>
+        ) : (
+          <span className="py-1 px-2 rounded-md text-xs bg-gray-100 text-gray-600">No</span>
+        ),
+    },
     { key: 'quantity', label: 'Qty' },
     { key: 'price', label: 'Price', render: (r) => `₹${r.price ?? 0}` },
     {
@@ -177,39 +186,39 @@ const PendingOrdersPage = () => {
             setShowModal={setShowModal}
             setShowModalOrderId={setShowModalOrderId}
             emptyMessage="No pending orders found."
-            renderRowActions={(order) =>
-              editingId === order._id ? (
-                <EditPage
-                  order={order}
-                  onClose={() => setEditingId(null)}
-                  refreshPendingOrders={list.refetch}
-                />
-              ) : (
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => handleConfirm(order)}
-                    disabled={busyId === order._id}
-                    className="text-green-600 hover:text-green-800 flex items-center px-3 py-1 border border-green-200 rounded hover:bg-green-50 disabled:opacity-50"
-                  >
-                    <FiCheck className="mr-1" /> Confirm
-                  </button>
-                  <button
-                    onClick={() => handleCancel(order)}
-                    disabled={busyId === order._id}
-                    className="text-red-600 hover:text-red-800 flex items-center px-3 py-1 border border-red-200 rounded hover:bg-red-50 disabled:opacity-50"
-                  >
-                    <FiX className="mr-1" /> Cancel
-                  </button>
-                  <button
-                    onClick={() => setEditingId(order._id)}
-                    disabled={busyId === order._id}
-                    className="text-yellow-600 hover:text-yellow-800 flex items-center px-3 py-1 border border-yellow-200 rounded hover:bg-yellow-50 disabled:opacity-50"
-                  >
-                    <FiEdit2 className="mr-1" /> Edit
-                  </button>
-                </div>
-              )
-            }
+            // renderRowActions={(order) =>
+            //   editingId === order._id ? (
+            //     <EditPage
+            //       order={order}
+            //       onClose={() => setEditingId(null)}
+            //       refreshPendingOrders={list.refetch}
+            //     />
+            //   ) : (
+            //     <div className="flex gap-2">
+            //       <button
+            //         onClick={() => handleConfirm(order)}
+            //         disabled={busyId === order._id}
+            //         className="text-green-600 hover:text-green-800 flex items-center px-3 py-1 border border-green-200 rounded hover:bg-green-50 disabled:opacity-50"
+            //       >
+            //         <FiCheck className="mr-1" /> Confirm
+            //       </button>
+            //       <button
+            //         onClick={() => handleCancel(order)}
+            //         disabled={busyId === order._id}
+            //         className="text-red-600 hover:text-red-800 flex items-center px-3 py-1 border border-red-200 rounded hover:bg-red-50 disabled:opacity-50"
+            //       >
+            //         <FiX className="mr-1" /> Cancel
+            //       </button>
+            //       <button
+            //         onClick={() => setEditingId(order._id)}
+            //         disabled={busyId === order._id}
+            //         className="text-yellow-600 hover:text-yellow-800 flex items-center px-3 py-1 border border-yellow-200 rounded hover:bg-yellow-50 disabled:opacity-50"
+            //       >
+            //         <FiEdit2 className="mr-1" /> Edit
+            //       </button>
+            //     </div>
+            //   )
+            // }
           />
           <Pagination
             page={list.pagination.page}

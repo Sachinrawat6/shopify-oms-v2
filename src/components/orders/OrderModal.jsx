@@ -1,5 +1,6 @@
 import React from 'react';
 import ProductImage from '../image/ProductImage';
+import { PaymentSummary } from './PaymentSummary';
 
 const OrderModal = ({ setShowModal, orders = [], handleCancel, handleConfirm, busyId }) => {
   const formatDateTime = (dateString) => {
@@ -95,6 +96,7 @@ const OrderModal = ({ setShowModal, orders = [], handleCancel, handleConfirm, bu
                   <span className="text-gray-500 shrink-0">Price</span>
                   <span className="text-gray-800 font-semibold text-right">{order.price}</span>
                 </div>
+                <PaymentSummary order={order} />
 
                 <div className="flex justify-between gap-3 text-sm">
                   <span className="text-gray-500 shrink-0">Order Date</span>

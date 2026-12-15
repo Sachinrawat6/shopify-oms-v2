@@ -11,6 +11,7 @@ export const PENDING_REASONS = {
   HIGH_RTO: 'High RTO Risk',
   MEDIUM_RTO: 'Medium RTO Risk',
   HIGH_VALUE_COD: 'High Value COD',
+  PARTIAL_PAID: 'Partial COD',
 };
 
 // Single source of truth for the sidebar + router, in the order requested.

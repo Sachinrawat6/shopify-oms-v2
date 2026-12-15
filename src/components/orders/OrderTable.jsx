@@ -52,8 +52,8 @@ const OrderTable = ({
                 <th
                   key={col.key}
                   scope="col"
-                  className="px-4 py-3.5 text-left text-[11px] font-semibold
-                             text-gray-500 uppercase tracking-wider whitespace-nowrap"
+                  className={`px-4 py-3.5 text-left text-[11px] font-semibold
+                             text-gray-500 uppercase tracking-wider whitespace-nowrap `}
                 >
                   {col.label}
                 </th>
