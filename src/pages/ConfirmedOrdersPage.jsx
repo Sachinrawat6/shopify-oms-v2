@@ -160,6 +160,24 @@ const ConfirmedOrdersPage = () => {
 
     return csvData;
   };
+
+  // DOWNLOAD ORDER IDS FOR BATCH CREATION
+  const downloadOrderIds = (orders) => {
+    if (!orders || orders.length === 0) return [];
+    const uniqueOrderIds = new Set();
+    const csvData = [];
+    orders.forEach((order) => {
+      const order_id = order.order_id?.replace('#', '');
+      if (order_id && !uniqueOrderIds.has(order_id)) {
+        uniqueOrderIds.add(order_id);
+        csvData.push({
+          'Order Id': order_id,
+        });
+      }
+    });
+    return csvData;
+  };
+
   // Generate PDF
 
   const generatePDF = (orders, type) => {
@@ -570,6 +588,20 @@ const ConfirmedOrdersPage = () => {
               <FiDownload className="w-4 h-4" />
               CSV
             </button>
+            <button
+              onClick={() => {
+                const data = downloadOrderIds(filteredOrders.express);
+                downloadCSV(
+                  data,
+                  `Express_Order_ids_${new Date().toISOString().split('T')[0]}.csv`
+                );
+              }}
+              disabled={filteredOrders.express.length === 0}
+              className="inline-flex items-center justify-center gap-2 px-3 py-1.5 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100 hover:border-blue-300 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
+            >
+              <FiDownload className="w-4 h-4" />
+              Order Ids
+            </button>
           </div>
 
           {/* Divider */}
@@ -599,6 +631,20 @@ const ConfirmedOrdersPage = () => {
               <FiDownload className="w-4 h-4" />
               CSV
             </button>
+            <button
+              onClick={() => {
+                const data = downloadOrderIds(filteredOrders.standard);
+                downloadCSV(
+                  data,
+                  `Standard_Order_ids_${new Date().toISOString().split('T')[0]}.csv`
+                );
+              }}
+              disabled={filteredOrders.standard.length === 0}
+              className="inline-flex items-center justify-center gap-2 px-3 py-1.5 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100 hover:border-blue-300 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
+            >
+              <FiDownload className="w-4 h-4" />
+              Order Ids
+            </button>
           </div>
 
           {/* Divider */}
@@ -627,6 +673,17 @@ const ConfirmedOrdersPage = () => {
             >
               <FiDownload className="w-4 h-4" />
               CSV
+            </button>
+            <button
+              onClick={() => {
+                const data = downloadOrderIds(filteredOrders.holdOrders);
+                downloadCSV(data, `Hold_Order_ids_${new Date().toISOString().split('T')[0]}.csv`);
+              }}
+              disabled={filteredOrders.holdOrders.length === 0}
+              className="inline-flex items-center justify-center gap-2 px-3 py-1.5 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100 hover:border-blue-300 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
+            >
+              <FiDownload className="w-4 h-4" />
+              Order Ids
             </button>
           </div>
         </div>
